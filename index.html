@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>外贸客情管理系统</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-strong: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --muted-light: #94a3b8;
+      --indigo: #4f46e5;
+      --indigo-dark: #4338ca;
+      --indigo-soft: #eef2ff;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --shadow: 0 18px 60px rgba(15, 23, 42, 0.08);
+      --shadow-hover: 0 24px 60px rgba(79, 70, 229, 0.12);
+      --radius-xl: 24px;
+      --radius-2xl: 32px;
+      --radius-3xl: 44px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(79, 70, 229, 0.08), transparent 32%),
+        radial-gradient(circle at top right, rgba(16, 185, 129, 0.08), transparent 22%),
+        linear-gradient(180deg, #fcfdff 0%, var(--bg) 55%, #eef2ff 100%);
+    }
+
+    button,
+    input,
+    select,
+    textarea,
+    a {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .app-shell {
+      width: min(1400px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 28px 0 44px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .headline h1 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 52px);
+      line-height: 1;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: -0.05em;
+    }
+
+    .subtitle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--emerald);
+      box-shadow: 0 0 0 rgba(16, 185, 129, 0.4);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 56px;
+      padding: 0 24px;
+      border-radius: 24px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--indigo) 0%, #6366f1 100%);
+      box-shadow: 0 18px 40px rgba(79, 70, 229, 0.28);
+    }
+
+    .btn-danger {
+      background: #fff1f2;
+      color: var(--rose);
+      border: 1px solid #ffe4e6;
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 8px;
+      padding: 8px;
+      margin-bottom: 28px;
+      background: rgba(226, 232, 240, 0.6);
+      border-radius: 28px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .tab {
+      padding: 14px 22px;
+      border-radius: 22px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, var(--indigo) 0%, #6366f1 100%);
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(79, 70, 229, 0.2);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: fadeUp 0.35s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stats-grid,
+    .two-col-grid,
+    .kanban-grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .stats-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-bottom: 20px;
+    }
+
+    .two-col-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .kanban-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius-2xl);
+      padding: 28px;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-size: clamp(42px, 6vw, 58px);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.06em;
+    }
+
+    .section-title {
+      margin: 0 0 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .stage-row {
+      margin-bottom: 20px;
+    }
+
+    .stage-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .stage-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: inherit;
+      transition: width 0.6s ease;
+    }
+
+    .top-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+      border: 1px solid transparent;
+      border-radius: 22px;
+    }
+
+    .top-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .top-item:hover {
+      border-color: #c7d2fe;
+    }
+
+    .rank {
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+    }
+
+    .kanban-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .kanban-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 20px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+    }
+
+    .count-pill,
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .count-pill {
+      min-width: 32px;
+      height: 28px;
+      padding: 0 10px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .kanban-card {
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .kanban-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .kanban-card h4 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+    }
+
+    .kanban-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .note-preview {
+      min-height: 44px;
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    .kanban-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-soft);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    .table-wrap {
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: var(--radius-3xl);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1000px;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: rgba(248, 250, 252, 0.8);
+    }
+
+    th {
+      padding: 24px 28px;
+      text-align: left;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    td {
+      padding: 26px 28px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: rgba(248, 250, 252, 0.85);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .category-name {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+
+    .helper {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .profit {
+      color: var(--indigo);
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      text-align: center;
+    }
+
+    .stage-pill {
+      padding: 8px 14px;
+      border-radius: 14px;
+    }
+
+    .stage-init {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    .stage-coop {
+      background: #eff6ff;
+      color: #2563eb;
+    }
+
+    .stage-factory {
+      background: #fffbeb;
+      color: #d97706;
+    }
+
+    .stage-ready {
+      background: #ecfdf5;
+      color: #059669;
+    }
+
+    .table-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: #f8fafc;
+      color: var(--muted);
+      border: 1px solid transparent;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: #c7d2fe;
+      color: var(--indigo);
+    }
+
+    .icon-btn.danger:hover {
+      border-color: #fecdd3;
+      color: var(--rose);
+    }
+
+    .empty {
+      padding: 54px 24px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(10px);
+    }
+
+    .overlay.active {
+      display: flex;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .modal {
+      width: min(100%, 880px);
+      max-height: min(88vh, 980px);
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 42px;
+      box-shadow: 0 30px 80px rgba(15, 23, 42, 0.22);
+    }
+
+    .modal.confirm {
+      width: min(100%, 560px);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 26px 32px;
+      border-bottom: 1px solid var(--border-soft);
+      background: rgba(248, 250, 252, 0.55);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+    }
+
+    .close-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: #fff;
+      color: #cbd5e1;
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .close-btn:hover {
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 32px;
+      overflow: auto;
+      max-height: calc(88vh - 108px);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .label {
+      display: block;
+      margin: 0 0 8px 8px;
+      color: var(--muted-light);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .control {
+      width: 100%;
+      padding: 18px 20px;
+      border-radius: 22px;
+      border: 2px solid transparent;
+      outline: none;
+      background: rgba(248, 250, 252, 0.92);
+      color: var(--text);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .control:focus {
+      border-color: var(--indigo);
+      background: #fff;
+    }
+
+    textarea.control {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 16px;
+      margin-top: 28px;
+      padding-top: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,1) 18%);
+      position: sticky;
+      bottom: 0;
+    }
+
+    .modal-actions .btn {
+      flex: 1;
+    }
+
+    .confirm-box {
+      text-align: center;
+      padding: 12px 0 4px;
+    }
+
+    .confirm-icon {
+      width: 92px;
+      height: 92px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      border-radius: 30px;
+      background: #eef2ff;
+      color: var(--indigo);
+    }
+
+    .confirm-box h3 {
+      margin: 0 0 12px;
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: -0.05em;
+    }
+
+    .confirm-box p {
+      margin: 0 0 26px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      top: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      padding: 14px 22px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.95);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1120px) {
+      .stats-grid,
+      .kanban-grid,
+      .two-col-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        width: min(100vw - 20px, 100%);
+        padding-top: 18px;
+      }
+
+      .topbar {
+        flex-direction: column;
+      }
+
+      .actions {
+        width: 100%;
+      }
+
+      .actions .btn {
+        flex: 1;
+      }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: 1fr;
+        width: 100%;
+      }
+
+      .stats-grid,
+      .two-col-grid,
+      .kanban-grid,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .modal,
+      .modal.confirm {
+        border-radius: 28px;
+      }
+
+      .modal-head,
+      .modal-body {
+        padding: 20px;
+      }
+
+      .modal-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="headline">
+        <h1>外贸客情管理系统</h1>
+        <div class="subtitle">
+          <span class="pulse"></span>
+          <span>本地协作空间已就绪</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" id="import-seed-btn">同步原始表格数据</button>
+        <button class="btn btn-primary" id="add-project-btn">
+          <span>＋</span>
+          <span>新增项目</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-view="dashboard">仪表盘</button>
+      <button class="tab" data-view="kanban">进度看板</button>
+      <button class="tab" data-view="table">详细列表</button>
+    </nav>
+
+    <main>
+      <section class="view active" id="view-dashboard">
+        <div class="stats-grid" id="stats-grid"></div>
+        <div class="two-col-grid">
+          <div class="card">
+            <h3 class="section-title">阶段分布分析</h3>
+            <div id="stage-distribution"></div>
+          </div>
+          <div class="card">
+            <h3 class="section-title">重点利润关注项目 (TOP 5)</h3>
+            <div id="top-projects"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-kanban">
+        <div class="kanban-grid" id="kanban-board"></div>
+      </section>
+
+      <section class="view" id="view-table">
+        <div class="table-wrap">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>项目类目 / 名称</th>
+                  <th>来源渠道 / 对接人</th>
+                  <th style="text-align:center;">预估毛利</th>
+                  <th>当前阶段</th>
+                  <th style="text-align:right;">管理操作</th>
+                </tr>
+              </thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay" id="form-overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="form-title">录入新项目</h2>
+        <button class="close-btn" id="close-form-btn" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="project-form">
+          <div class="form-grid">
+            <div class="field full">
+              <label class="label" for="category">项目名称 / 产品类目 *</label>
+              <input class="control" id="category" name="category" required placeholder="例如：扫地机器人" />
+            </div>
+            <div class="field">
+              <label class="label" for="channel">渠道来源</label>
+              <input class="control" id="channel" name="channel" placeholder="例如：广交会" />
+            </div>
+            <div class="field">
+              <label class="label" for="mediator">对接负责人</label>
+              <input class="control" id="mediator" name="mediator" placeholder="联系人姓名" />
+            </div>
+            <div class="field">
+              <label class="label" for="profit">预估毛利 (%)</label>
+              <input class="control" id="profit" name="profit" type="number" step="0.1" placeholder="0-100" />
+            </div>
+            <div class="field">
+              <label class="label" for="stage">合作阶段</label>
+              <select class="control" id="stage" name="stage"></select>
+            </div>
+            <div class="field full">
+              <label class="label" for="link">资源链接 (Amazon/官网/视频号)</label>
+              <input class="control" id="link" name="link" placeholder="https://..." />
+            </div>
+            <div class="field full">
+              <label class="label" for="notes">详细备注与记录</label>
+              <textarea class="control" id="notes" name="notes" placeholder="记录沟通细节或待办事项..."></textarea>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-secondary" id="cancel-form-btn" type="button">返回</button>
+            <button class="btn btn-primary" type="submit">保存到本地</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="confirm-overlay">
+    <div class="modal confirm">
+      <div class="modal-body">
+        <div class="confirm-box">
+          <div class="confirm-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M9 17V7m0 10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m0 10a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2m0 10V7"></path>
+            </svg>
+          </div>
+          <h3>同步数据？</h3>
+          <p>系统将把你提供的 18 条初始化项目数据导入到浏览器本地存储。已经存在的同名项目不会重复导入。</p>
+          <div class="modal-actions">
+            <button class="btn btn-secondary" id="cancel-import-btn" type="button">取消操作</button>
+            <button class="btn btn-primary" id="confirm-import-btn" type="button">立即同步</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "foreign-trade-crm-projects";
+    const STAGES = ["初步接洽", "可合作阶段", "工厂配合一般", "随时开展"];
+    const STAGE_META = {
+      "初步接洽": { className: "stage-init", color: "#cbd5e1" },
+      "可合作阶段": { className: "stage-coop", color: "#4f46e5" },
+      "工厂配合一般": { className: "stage-factory", color: "#f59e0b" },
+      "随时开展": { className: "stage-ready", color: "#10b981" }
+    };
+
+    const SEED_DATA = [
+      { category: "玻璃器皿", channel: "正和岛", mediator: "微微", profit: 0, link: "", stage: "初步接洽", notes: "" },
+      { category: "隔热手套", channel: "", mediator: "", profit: 0, link: "", stage: "初步接洽", notes: "" },
+      { category: "扫地机器人", channel: "", mediator: "", profit: 0, link: "", stage: "初步接洽", notes: "" },
+      { category: "大建云仓", channel: "伊文", mediator: "王磊", profit: 0, link: "", stage: "初步接洽", notes: "" },
+      { category: "义乌泛渠道", channel: "", mediator: "", profit: 0, link: "", stage: "初步接洽", notes: "" },
+      { category: "水晶原石", channel: "", mediator: "刘哥", profit: 0, link: "", stage: "初步接洽", notes: "" },
+      { category: "情趣内衣", channel: "", mediator: "", profit: 0, link: "", stage: "初步接洽", notes: "" },
+      { category: "穿戴甲", channel: "", mediator: "", profit: 0, link: "", stage: "初步接洽", notes: "" },
+      { category: "猫狗项圈", channel: "直发", mediator: "谷总", profit: 15, link: "https://www.amazon.com/dp/B0GF85KZF9", stage: "可合作阶段", notes: "" },
+      { category: "体外驱虫滴剂", channel: "", mediator: "", profit: 10, link: "https://www.amazon.com/dp/B0GS1MRJ2Q", stage: "工厂配合一般", notes: "工厂配合一般" },
+      { category: "超声波驱虫器", channel: "", mediator: "", profit: 12, link: "https://www.amazon.com/dp/B0DY8239SN", stage: "工厂配合一般", notes: "工厂配合一般" },
+      { category: "假牙清洁器", channel: "", mediator: "", profit: 0, link: "", stage: "工厂配合一般", notes: "工厂配合一般" },
+      { category: "坐骑科技", channel: "尚伦", mediator: "张玲玲", profit: 0, link: "视频号：坐骑科技", stage: "初步接洽", notes: "目前量产有阻碍" },
+      { category: "人工软骨材料", channel: "", mediator: "", profit: 0, link: "视频号：ACF人工软骨材料", stage: "初步接洽", notes: "" },
+      { category: "尾货平台", channel: "王宝金", mediator: "王宝金", profit: 0, link: "weihuo.site", stage: "初步接洽", notes: "" },
+      { category: "按摩机器人", channel: "无", mediator: "Carter", profit: 25, link: "", stage: "随时开展", notes: "状态: 随时开展" },
+      { category: "艾拓", channel: "", mediator: "", profit: 0, link: "", stage: "初步接洽", notes: "下周沟通" },
+      { category: "金大福", channel: "", mediator: "", profit: 20, link: "", stage: "随时开展", notes: "下周沟通" }
+    ];
+
+    const state = {
+      projects: [],
+      view: "dashboard",
+      editingId: null
+    };
+
+    const elements = {
+      toast: document.getElementById("toast"),
+      formOverlay: document.getElementById("form-overlay"),
+      confirmOverlay: document.getElementById("confirm-overlay"),
+      form: document.getElementById("project-form"),
+      formTitle: document.getElementById("form-title"),
+      stageSelect: document.getElementById("stage"),
+      statsGrid: document.getElementById("stats-grid"),
+      stageDistribution: document.getElementById("stage-distribution"),
+      topProjects: document.getElementById("top-projects"),
+      kanbanBoard: document.getElementById("kanban-board"),
+      tableBody: document.getElementById("table-body")
+    };
+
+    function uid() {
+      return "p_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    function nowIso() {
+      return new Date().toISOString();
+    }
+
+    function showToast(message) {
+      elements.toast.textContent = message;
+      elements.toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => {
+        elements.toast.classList.remove("show");
+      }, 2600);
+    }
+
+    function saveProjects() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.projects));
+    }
+
+    function loadProjects() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function normalizeProject(project) {
+      return {
+        id: project.id || uid(),
+        category: (project.category || "").trim(),
+        channel: (project.channel || "").trim(),
+        mediator: (project.mediator || "").trim(),
+        profit: Number(project.profit) || 0,
+        link: (project.link || "").trim(),
+        stage: STAGES.includes(project.stage) ? project.stage : STAGES[0],
+        notes: (project.notes || "").trim(),
+        createdAt: project.createdAt || nowIso(),
+        updatedAt: project.updatedAt || nowIso()
+      };
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatLink(link) {
+      if (!link) return "";
+      const looksLikeUrl = /^https?:\/\//i.test(link);
+      if (!looksLikeUrl) return "";
+      return link;
+    }
+
+    function getStats() {
+      const total = state.projects.length;
+      const sum = state.projects.reduce((acc, item) => acc + (Number(item.profit) || 0), 0);
+      const avgProfit = total ? (sum / total).toFixed(1) : "0.0";
+      const readyCount = state.projects.filter((item) => item.stage === "随时开展").length;
+      const channelCount = new Set(state.projects.map((item) => item.channel).filter(Boolean)).size;
+      return { total, avgProfit, readyCount, channelCount };
+    }
+
+    function renderStats() {
+      const stats = getStats();
+      const items = [
+        { label: "项目总计", value: stats.total, color: "var(--text)" },
+        { label: "平均预估毛利", value: stats.avgProfit + "%", color: "var(--indigo)" },
+        { label: "可随时开展项目", value: stats.readyCount, color: "var(--emerald)" },
+        { label: "独立渠道来源", value: stats.channelCount, color: "var(--amber)" }
+      ];
+      elements.statsGrid.innerHTML = items.map((item) => `
+        <article class="card">
+          <p class="eyebrow">${item.label}</p>
+          <div class="stat-value" style="color:${item.color}">${item.value}</div>
+        </article>
+      `).join("");
+    }
+
+    function renderStageDistribution() {
+      const total = state.projects.length;
+      elements.stageDistribution.innerHTML = STAGES.map((stage) => {
+        const count = state.projects.filter((item) => item.stage === stage).length;
+        const percent = total ? Math.round((count / total) * 100) : 0;
+        return `
+          <div class="stage-row">
+            <div class="stage-meta">
+              <span>${escapeHtml(stage)}</span>
+              <span>${count} 项 / ${percent}%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${percent}%; background:${STAGE_META[stage].color};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTopProjects() {
+      const top = [...state.projects]
+        .sort((a, b) => (Number(b.profit) || 0) - (Number(a.profit) || 0))
+        .slice(0, 5);
+
+      if (!top.length) {
+        elements.topProjects.innerHTML = '<div class="empty">还没有项目数据，先导入或新增一条吧。</div>';
+        return;
+      }
+
+      elements.topProjects.innerHTML = top.map((project, index) => `
+        <div class="top-item">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <span class="rank">#0${index + 1}</span>
+            <strong>${escapeHtml(project.category)}</strong>
+          </div>
+          <strong style="font-size:26px; color:var(--indigo);">${Number(project.profit) || 0}%</strong>
+        </div>
+      `).join("");
+    }
+
+    function renderKanban() {
+      elements.kanbanBoard.innerHTML = STAGES.map((stage) => {
+        const projects = state.projects.filter((item) => item.stage === stage);
+        return `
+          <div class="kanban-column">
+            <div class="kanban-header">
+              <span style="font-size:11px; font-weight:900; letter-spacing:0.18em; text-transform:uppercase;">${escapeHtml(stage)}</span>
+              <span class="count-pill">${projects.length}</span>
+            </div>
+            ${projects.length ? projects.map((project) => `
+              <article class="kanban-card" data-edit-id="${project.id}">
+                <div class="kanban-top">
+                  <h4>${escapeHtml(project.category)}</h4>
+                  <span class="stage-pill ${STAGE_META[project.stage].className}">${Number(project.profit) || 0}%</span>
+                </div>
+                <p class="note-preview">"${escapeHtml(project.notes || "暂无备注说明")}"</p>
+                <div class="kanban-footer">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="avatar">${escapeHtml((project.mediator || "推").charAt(0))}</span>
+                    <span>${escapeHtml(project.mediator || "直接联系")}</span>
+                  </div>
+                  <span>${escapeHtml(project.channel || "内生")}</span>
+                </div>
+              </article>
+            `).join("") : '<div class="empty">当前阶段暂无项目</div>'}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTable() {
+      if (!state.projects.length) {
+        elements.tableBody.innerHTML = '<tr><td colspan="5"><div class="empty">当前没有项目，点击右上角新增或导入初始化数据。</div></td></tr>';
+        return;
+      }
+
+      elements.tableBody.innerHTML = state.projects.map((project) => {
+        const url = formatLink(project.link);
+        return `
+          <tr>
+            <td>
+              <div class="category-name">${escapeHtml(project.category)}</div>
+              <div class="helper">${escapeHtml(project.notes || "暂无备注内容")}</div>
+            </td>
+            <td>
+              <div style="font-weight:800;">${escapeHtml(project.channel || "直接来源")}</div>
+              <div class="helper">负责人: ${escapeHtml(project.mediator || "未指定")}</div>
+            </td>
+            <td><div class="profit">${Number(project.profit) || 0}%</div></td>
+            <td>
+              <span class="stage-pill ${STAGE_META[project.stage].className}">${escapeHtml(project.stage)}</span>
+            </td>
+            <td>
+              <div class="table-actions">
+                ${url ? `<a class="icon-btn" href="${escapeHtml(url)}" target="_blank" rel="noreferrer" title="打开链接">↗</a>` : ""}
+                <button class="icon-btn" type="button" data-edit-id="${project.id}" title="编辑">✎</button>
+                <button class="icon-btn danger" type="button" data-delete-id="${project.id}" title="删除">🗑</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderStats();
+      renderStageDistribution();
+      renderTopProjects();
+      renderKanban();
+      renderTable();
+    }
+
+    function setView(viewName) {
+      state.view = viewName;
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.view === viewName);
+      });
+      document.querySelectorAll(".view").forEach((view) => {
+        view.classList.toggle("active", view.id === "view-" + viewName);
+      });
+    }
+
+    function resetForm() {
+      state.editingId = null;
+      elements.form.reset();
+      document.getElementById("stage").value = STAGES[0];
+      elements.formTitle.textContent = "录入新项目";
+    }
+
+    function openForm(projectId = null) {
+      resetForm();
+      if (projectId) {
+        const project = state.projects.find((item) => item.id === projectId);
+        if (!project) return;
+        state.editingId = projectId;
+        elements.formTitle.textContent = "编辑项目";
+        document.getElementById("category").value = project.category || "";
+        document.getElementById("channel").value = project.channel || "";
+        document.getElementById("mediator").value = project.mediator || "";
+        document.getElementById("profit").value = project.profit ?? "";
+        document.getElementById("link").value = project.link || "";
+        document.getElementById("stage").value = project.stage || STAGES[0];
+        document.getElementById("notes").value = project.notes || "";
+      }
+      elements.formOverlay.classList.add("active");
+    }
+
+    function closeForm() {
+      elements.formOverlay.classList.remove("active");
+    }
+
+    function openConfirm() {
+      elements.confirmOverlay.classList.add("active");
+    }
+
+    function closeConfirm() {
+      elements.confirmOverlay.classList.remove("active");
+    }
+
+    function upsertProject(formValues) {
+      const payload = normalizeProject({
+        ...formValues,
+        id: state.editingId || uid(),
+        createdAt: state.editingId
+          ? (state.projects.find((item) => item.id === state.editingId)?.createdAt || nowIso())
+          : nowIso(),
+        updatedAt: nowIso()
+      });
+
+      if (state.editingId) {
+        state.projects = state.projects.map((item) => item.id === state.editingId ? payload : item);
+        showToast("更新成功");
+      } else {
+        state.projects = [payload, ...state.projects];
+        showToast("录入成功");
+      }
+
+      saveProjects();
+      renderAll();
+      closeForm();
+      resetForm();
+    }
+
+    function deleteProject(projectId) {
+      const project = state.projects.find((item) => item.id === projectId);
+      if (!project) return;
+      if (!window.confirm(`确定删除“${project.category}”吗？`)) return;
+      state.projects = state.projects.filter((item) => item.id !== projectId);
+      saveProjects();
+      renderAll();
+      showToast("项目已删除");
+    }
+
+    function importSeedData() {
+      const existingKeys = new Set(
+        state.projects.map((item) => `${item.category}::${item.channel}::${item.mediator}`)
+      );
+
+      let imported = 0;
+      const next = [...state.projects];
+
+      SEED_DATA.forEach((item) => {
+        const key = `${item.category}::${item.channel}::${item.mediator}`;
+        if (existingKeys.has(key)) return;
+        existingKeys.add(key);
+        next.push(normalizeProject({
+          ...item,
+          id: uid(),
+          createdAt: nowIso(),
+          updatedAt: nowIso()
+        }));
+        imported += 1;
+      });
+
+      state.projects = next;
+      saveProjects();
+      renderAll();
+      closeConfirm();
+      showToast(imported ? `成功同步 ${imported} 条记录` : "初始化数据已存在");
+    }
+
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      const formData = new FormData(elements.form);
+      upsertProject({
+        category: formData.get("category"),
+        channel: formData.get("channel"),
+        mediator: formData.get("mediator"),
+        profit: formData.get("profit"),
+        link: formData.get("link"),
+        stage: formData.get("stage"),
+        notes: formData.get("notes")
+      });
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => setView(tab.dataset.view));
+      });
+
+      document.getElementById("add-project-btn").addEventListener("click", () => openForm());
+      document.getElementById("import-seed-btn").addEventListener("click", openConfirm);
+      document.getElementById("close-form-btn").addEventListener("click", closeForm);
+      document.getElementById("cancel-form-btn").addEventListener("click", closeForm);
+      document.getElementById("cancel-import-btn").addEventListener("click", closeConfirm);
+      document.getElementById("confirm-import-btn").addEventListener("click", importSeedData);
+      elements.form.addEventListener("submit", handleFormSubmit);
+
+      elements.formOverlay.addEventListener("click", (event) => {
+        if (event.target === elements.formOverlay) closeForm();
+      });
+      elements.confirmOverlay.addEventListener("click", (event) => {
+        if (event.target === elements.confirmOverlay) closeConfirm();
+      });
+
+      document.addEventListener("click", (event) => {
+        const editId = event.target.closest("[data-edit-id]")?.dataset.editId;
+        const deleteId = event.target.closest("[data-delete-id]")?.dataset.deleteId;
+        if (editId) openForm(editId);
+        if (deleteId) deleteProject(deleteId);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeForm();
+          closeConfirm();
+        }
+      });
+    }
+
+    function initStageOptions() {
+      elements.stageSelect.innerHTML = STAGES.map((stage) => `<option value="${escapeHtml(stage)}">${escapeHtml(stage)}</option>`).join("");
+    }
+
+    function init() {
+      initStageOptions();
+      state.projects = loadProjects().map(normalizeProject);
+      bindEvents();
+      renderAll();
+      setView("dashboard");
+    }
+
+    init();
+  </script>
+</body>
+</html>
